@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiftTrail exercise figures</title>
+<style>
+  body { margin: 16px; font: 14px system-ui, sans-serif; background: #f4f4f4; color: #222; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  figure { margin: 0; background: #fff; border-radius: 10px; padding: 8px; }
+  figcaption { font-size: 13px; color: #555; padding: 4px 2px 0; }
+  canvas { width: 100%; height: auto; display: block; }
+  #status { margin: 0 0 12px; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<p id="status">Loading…</p>
+<div id="grid"></div>
+<script type="module">
+import * as THREE from "three";
+import { Figure, skeleton, blend } from "./figure.js";
+import { PROPS } from "./props.js";
+import { lights, outlineUniforms } from "./look.js";
+import { EXERCISES } from "./exercises.js";
+
+const WIDTH = 480, HEIGHT = 400;
+const STEPS = 7; // Frames from the start of a repetition to its end. The GIF plays them back and forth.
+const params = new URLSearchParams(location.search);
+const only = params.get("ids")?.split(",");
+const rendering = params.has("render");
+const list = EXERCISES.filter((e) => !only || only.includes(e.id));
+
+const ease = (k) => (1 - Math.cos(k * Math.PI)) / 2;
+
+/** Builds one exercise's scene and returns a function that poses it at k, from 0 (start) to 1 (end). */
+function stage(exercise) {
+  const scene = new THREE.Scene();
+  const key = lights(scene);
+  const figure = new Figure(scene);
+  const props = (exercise.props ?? []).map(([type, options]) => PROPS[type](scene, options));
+  const pose = (k) => {
+    const j = skeleton(blend(exercise.a, exercise.b, ease(k)));
+    figure.update(j);
+    props.forEach((p) => p.update(j));
+    return j;
+  };
+
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 30);
+  const yaw = ((exercise.view ?? 40) * Math.PI) / 180, pitch = ((exercise.elevation ?? 8) * Math.PI) / 180;
+  const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  camera.position.copy(dir).multiplyScalar(10).add(new THREE.Vector3(0, 1, 0));
+  camera.lookAt(0, 1, 0);
+  camera.updateMatrixWorld();
+  key.position.copy(dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.7).multiplyScalar(3)).setY(4);
+
+  // Frame the whole movement, so the camera stays still while the figure moves.
+  const box = new THREE.Box3();
+  const corner = new THREE.Vector3();
+  for (let i = 0; i <= 6; i++) {
+    pose(i / 6);
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => {
+      if (!o.isMesh || o.material.isShaderMaterial) return;
+      const b = new THREE.Box3().setFromObject(o);
+      for (let c = 0; c < 8; c++) {
+        corner.set(c & 1 ? b.max.x : b.min.x, c & 2 ? b.max.y : b.min.y, c & 4 ? b.max.z : b.min.z);
+        box.expandByPoint(corner.applyMatrix4(camera.matrixWorldInverse));
+      }
+    });
+  }
+  const pad = 0.06;
+  let w = box.max.x - box.min.x, h = box.max.y - box.min.y;
+  const cx = (box.max.x + box.min.x) / 2, cy = (box.max.y + box.min.y) / 2;
+  w *= 1 + 2 * pad; h *= 1 + 2 * pad;
+  if (w / h > WIDTH / HEIGHT) h = (w * HEIGHT) / WIDTH; else w = (h * WIDTH) / HEIGHT;
+  Object.assign(camera, { left: cx - w / 2, right: cx + w / 2, top: cy + h / 2, bottom: cy - h / 2 });
+  camera.updateProjectionMatrix();
+  return { scene, camera, pose };
+}
+
+function makeRenderer() {
+  // The background is transparent, so the figure sits straight on the app's page in either theme.
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setClearColor(0x000000, 0);
+  r.setPixelRatio(1);
+  r.setSize(WIDTH, HEIGHT, false);
+  outlineUniforms.viewport.value.set(WIDTH, HEIGHT);
+  outlineUniforms.width.value = 2.6;
+  return r;
+}
+
+const status = document.getElementById("status");
+
+if (rendering) {
+  const renderer = makeRenderer();
+  document.getElementById("grid").appendChild(renderer.domElement);
+  for (const [n, exercise] of list.entries()) {
+    status.textContent = `Rendering ${exercise.id} (${n + 1} of ${list.length})`;
+    const { scene, camera, pose } = stage(exercise);
+    const name = exercise.id;
+    for (let i = 0; i < STEPS; i++) {
+      pose(i / (STEPS - 1));
+      renderer.render(scene, camera);
+      const png = await new Promise((done) => renderer.domElement.toBlob(done, "image/png"));
+      await fetch(`/frame?id=${name}&n=${i}`, { method: "POST", body: png });
+    }
+    await fetch(`/done?id=${name}`, { method: "POST" });
+  }
+  await fetch("/finished", { method: "POST" });
+  status.textContent = `Done: rendered ${list.length} exercises.`;
+  document.title = "done";
+} else {
+  // A live preview of every exercise.
+  const views = list.map((exercise) => {
+    const fig = document.createElement("figure");
+    const canvas = document.createElement("canvas");
+    canvas.width = WIDTH; canvas.height = HEIGHT;
+    fig.append(canvas, Object.assign(document.createElement("figcaption"), { textContent: exercise.id }));
+    document.getElementById("grid").appendChild(fig);
+    return { ...stage(exercise), ctx: canvas.getContext("2d") };
+  });
+  const renderer = makeRenderer();
+  status.textContent = `${list.length} exercises. Add ?ids=a,b to show only some.`;
+  const loop = (ms) => {
+    let k = (ms / 2400) % 1;
+    k = k < 0.5 ? k * 2 : 2 - k * 2;
+    k = Math.min(1, Math.max(0, (k - 0.1) / 0.8));
+    for (const v of views) {
+      v.pose(k);
+      renderer.render(v.scene, v.camera);
+      v.ctx.drawImage(renderer.domElement, 0, 0);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

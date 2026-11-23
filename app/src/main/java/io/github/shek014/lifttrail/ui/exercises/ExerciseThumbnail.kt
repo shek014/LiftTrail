@@ -25,6 +25,7 @@ import coil3.compose.AsyncImage
 import coil3.decode.BitmapFactoryDecoder
 import coil3.request.ImageRequest
 import io.github.shek014.lifttrail.LiftTrailApplication
+import io.github.shek014.lifttrail.data.ExerciseMedia
 
 /** Redraws a black and white GIF in these two colors, so that it matches what's around it. */
 fun inkAndPaperFilter(ink: Color, paper: Color) = ColorFilter.colorMatrix(
@@ -77,8 +78,8 @@ fun ExerciseThumbnail(exerciseId: String, size: Dp = 48.dp) {
                     .fillMaxSize()
                     .padding(3.dp),
                 contentScale = ContentScale.Fit,
-                colorFilter = remember(colors.onSurface, colors.surfaceVariant) {
-                    inkAndPaperFilter(colors.onSurface, colors.surfaceVariant)
+                colorFilter = remember(uri, colors.onSurface, colors.surfaceVariant) {
+                    if (ExerciseMedia.isDrawing(uri)) inkAndPaperFilter(colors.onSurface, colors.surfaceVariant) else null
                 },
             )
         }

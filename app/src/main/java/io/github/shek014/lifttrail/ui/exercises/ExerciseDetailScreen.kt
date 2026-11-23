@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import io.github.shek014.lifttrail.data.ExerciseMedia
 import io.github.shek014.lifttrail.data.model.Exercise
 import io.github.shek014.lifttrail.data.model.LoggedSet
 import io.github.shek014.lifttrail.data.model.SetType
@@ -159,10 +160,10 @@ private fun ExerciseAnimation(details: ExerciseDetails) {
             .height(280.dp)
             .padding(8.dp),
         contentScale = ContentScale.Fit,
-        colorFilter = inkOnPage(),
+        colorFilter = if (ExerciseMedia.isDrawing(uri)) inkOnPage() else null,
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
-    AnimationCredit()
+    if (ExerciseMedia.isDrawing(uri)) AnimationCredit()
 }
 
 /** The drawings' license requires this credit wherever they're shown. */
