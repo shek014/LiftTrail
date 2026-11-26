@@ -5,27 +5,20 @@ import org.junit.Test
 import java.io.File
 
 class ExerciseAnimationTest {
-    private fun animations(folder: String) =
-        File("src/main/assets/$folder").list().orEmpty()
-            .filter { it.endsWith(".gif") }
-            .map { it.removeSuffix(".gif") }
-            .toSet()
+    private val figures = File("src/main/assets/exercise_figures").list().orEmpty()
+        .filter { it.endsWith(".gif") }
+        .map { it.removeSuffix(".gif") }
+        .toSet()
+    private val exercises = (ExerciseCatalog + ExerciseVariations.map { it.exercise }).map { it.id }.toSet()
 
     @Test
     fun everyExerciseHasAnAnimation() {
-        val drawings = animations("exercise_media")
-        val figures = animations("exercise_figures")
-        val borrowed = ExerciseVariations.mapNotNull { variation -> variation.drawing?.let { variation.exercise.id } }.toSet()
-        val exercises = (ExerciseCatalog + ExerciseVariations.map { it.exercise }).map { it.id }.toSet()
-
-        val missing = exercises.filter { it !in drawings && it !in figures && it !in borrowed }
-        assertEquals("Exercises without an animation", emptyList<String>(), missing)
+        assertEquals("Exercises without an animation", emptyList<String>(), exercises.filter { it !in figures })
     }
 
+    // A typo in a file name would silently leave an exercise with no animation.
     @Test
     fun everyFigureBelongsToAnExercise() {
-        val exercises = (ExerciseCatalog + ExerciseVariations.map { it.exercise }).map { it.id }.toSet()
-        val strays = animations("exercise_figures").filter { it !in exercises }
-        assertEquals("Figures for exercises that don't exist", emptyList<String>(), strays)
+        assertEquals("Figures for exercises that don't exist", emptyList<String>(), figures.filter { it !in exercises })
     }
 }

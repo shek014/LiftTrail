@@ -68,6 +68,17 @@ const halfKneel = (lean = 4) => ({
 const flyOpen = (w = 0.72) => ({ at: [w, 0.26, 0.15], pole: [0, -1, -0.3] });
 const flyClosed = (w = 0.1) => ({ at: [w, 0.32, 0.58], pole: [1, -1, 0] });
 
+/** Parallel bars at about chest height, for dips. */
+const dipBars = [
+  ["post", { from: [0.27, 1.2, -0.35], to: [0.27, 1.2, 0.35] }], ["post", { from: [-0.27, 1.2, -0.35], to: [-0.27, 1.2, 0.35] }],
+  ["post", { from: [0.27, 0, 0.3], to: [0.27, 1.2, 0.3] }], ["post", { from: [-0.27, 0, 0.3], to: [-0.27, 1.2, 0.3] }],
+  ["post", { from: [0.27, 0, -0.3], to: [0.27, 1.2, -0.3] }], ["post", { from: [-0.27, 0, -0.3], to: [-0.27, 1.2, -0.3] }],
+];
+
+/** Sitting upright against a near-vertical back rest. */
+const uprightBench = [["block", { at: [0, 0, 0.02], size: [0.42, BENCH, 0.4] }], ["block", { at: [0, BENCH, -0.2], size: [0.42, 0.75, 0.08], turn: -6 }]];
+const uprightSeat = { pelvis: { at: [0, BENCH + 0.1, 0], turn: [-6, 0, 0] }, legs: { to: [0.2, 0.07, 0.5], pole: [0.2, 0.3, 1] } };
+
 export const PUSH = [
   // ---- Lying presses ----
   { id: "decline_dumbbell_bench_press", view: 70, ...press([...bench(-18), ...dumbbells()], onAngledBench(-18)) },
@@ -175,4 +186,108 @@ export const PUSH = [
     a: { ...stand({ lean: 5 }), arms: { at: [0.55, -0.2, 0.15], pole: [0, -1, -1] } },
     b: { ...stand({ lean: 5 }), arms: { at: [0.08, 0.3, 0.55], pole: [1, -1, 0] } },
   },
+  // ---- Bench presses ----
+  { id: "barbell_bench_press", view: 70, ...press([...bench(0), ["barbell", {}]], onBench(), 0.3) },
+  { id: "incline_barbell_bench_press", view: 70, ...press([...bench(30), ["barbell", {}]], onAngledBench(30), 0.3) },
+  { id: "decline_barbell_bench_press", view: 70, ...press([...bench(-18), ["barbell", {}]], onAngledBench(-18), 0.3) },
+  { id: "smith_machine_bench_press", view: 60, ...press([...bench(0), ["smith", {}]], onBench(), 0.3) },
+  { id: "incline_smith_machine_bench_press", view: 60, ...press([...bench(30), ["smith", {}]], onAngledBench(30), 0.3) },
+  { id: "decline_smith_machine_bench_press", view: 60, ...press([...bench(-18), ["smith", {}]], onAngledBench(-18), 0.3) },
+  { id: "close_grip_bench_press", view: 70, ...press([...bench(0), ["barbell", {}]], onBench(), 0.15) },
+  { id: "close_grip_smith_machine_bench_press", view: 60, ...press([...bench(0), ["smith", {}]], onBench(), 0.15) },
+  { id: "dumbbell_bench_press", view: 70, ...press([...bench(0), ...dumbbells()], onBench(), 0.27) },
+  { id: "incline_dumbbell_bench_press", view: 70, ...press([...bench(30), ...dumbbells()], onAngledBench(30), 0.27) },
+  {
+    id: "single_arm_dumbbell_bench_press", view: 60, props: [...bench(0), ["dumbbell", { hand: "L" }]],
+    a: oneArm(onBench(), atChest(0.27), { at: [-0.24, 0.1, 0.05], pole: [-1, 0, 0] }),
+    b: oneArm(onBench(), lockedOut(0.2), { at: [-0.24, 0.1, 0.05], pole: [-1, 0, 0] }),
+  },
+  {
+    id: "machine_chest_press", view: 55,
+    props: [["block", { at: [0, 0, 0.02], size: [0.42, BENCH, 0.4] }], ["block", { at: [0, 0.5, -0.2], size: [0.42, 0.8, 0.08], turn: -8 }], ["grip", { hand: "L" }], ["grip", { hand: "R" }]],
+    a: { ...seated({ lean: -8, feetZ: 0.45 }), arms: atChest(0.27) },
+    b: { ...seated({ lean: -8, feetZ: 0.45 }), arms: lockedOut(0.22) },
+  },
+
+  // ---- More flys ----
+  { id: "dumbbell_fly", view: 20, elevation: 25, props: [...bench(0), ...dumbbells("neutral")], a: { ...onBench(), arms: flyOpen() }, b: { ...onBench(), arms: flyClosed() } },
+  { id: "incline_dumbbell_fly", view: 20, elevation: 20, props: [...bench(35), ...dumbbells("neutral")], a: { ...onAngledBench(35), arms: flyOpen() }, b: { ...onAngledBench(35), arms: flyClosed() } },
+  {
+    id: "pec_deck", view: 20,
+    props: [["block", { at: [0, 0, 0.02], size: [0.42, BENCH, 0.4] }], ["block", { at: [0, 0.55, -0.2], size: [0.42, 0.85, 0.08] }],
+      ["pad", { at: { of: "elbowL", add: [0, 0, 0.05] }, size: [0.07, 0.24, 0.1] }], ["pad", { at: { of: "elbowR", add: [0, 0, 0.05] }, size: [0.07, 0.24, 0.1] }]],
+    a: { ...seated({ feetZ: 0.45 }), arms: { flex: 10, abduct: 85, bend: 88, twist: 90 } },
+    b: { ...seated({ feetZ: 0.45 }), arms: { flex: 10, abduct: 85, across: 75, bend: 88, twist: 90 } },
+  },
+  {
+    id: "cable_crossover", view: 20,
+    props: [["cable", { at: [0.9, 0, 0.05], height: 2.05, to: "handL", handle: "d" }], ["cable", { at: [-0.9, 0, 0.05], height: 2.05, to: "handR", handle: "d" }]],
+    a: { ...stand({ lean: 14 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: { at: [0.7, 0.5, 0.12], pole: [0, -1, -0.5] } },
+    b: { ...stand({ lean: 14 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: { at: [0.08, 0.05, 0.48], pole: [1, -1, 0] } },
+  },
+  {
+    id: "cable_fly_crossover_mid", view: 20,
+    props: [["cable", { at: [0.9, 0, 0.05], height: 1.35, to: "handL", handle: "d" }], ["cable", { at: [-0.9, 0, 0.05], height: 1.35, to: "handR", handle: "d" }]],
+    a: { ...stand({ lean: 10 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: flyOpen() },
+    b: { ...stand({ lean: 10 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: flyClosed(0.06) },
+  },
+  {
+    id: "single_arm_cable_fly", view: 25,
+    props: [["cable", { at: [0.9, 0, 0.05], height: 1.35, to: "handL", handle: "d" }]],
+    a: oneArm(stand({ lean: 6 }), flyOpen(), { at: [-0.2, -0.04, 0.03], pole: [-1, 0, -0.4] }),
+    b: oneArm(stand({ lean: 6 }), { at: [-0.05, 0.32, 0.56], pole: [1, -1, 0] }, { at: [-0.2, -0.04, 0.03], pole: [-1, 0, -0.4] }),
+  },
+
+  // ---- More push-ups and dips ----
+  { id: "push_up", view: 80, ...pushUp() },
+  { id: "wide_push_up", view: 65, ...pushUp({ width: 0.42 }) },
+  { id: "weighted_push_up", view: 80, props: [["plate", { at: { of: "lumbar", add: [0, 0.22, -0.14], frame: "chest" }, facing: "forward" }]], ...pushUp() },
+  { id: "band_push_up", view: 70, props: [["band", { from: "handL", to: "shoulderL" }], ["band", { from: "handR", to: "shoulderR" }], ["band", { from: "shoulderL", to: "shoulderR" }]], ...pushUp() },
+  { id: "chest_dip", view: 70, floor: false, props: dipBars, ...dip(24) },
+  { id: "weighted_chest_dip", view: 70, floor: false, props: [...dipBars, ["dipBelt", {}]], ...dip(24) },
+  { id: "assisted_chest_dip", view: 70, props: [...dipBars, ["pad", { at: { of: "kneeL", add: [-0.1, -0.06, -0.02] }, size: [0.4, 0.05, 0.25] }]], ...dip(24) },
+  { id: "triceps_dip", view: 70, floor: false, props: dipBars, ...dip(4) },
+  { id: "weighted_triceps_dip", view: 70, floor: false, props: [...dipBars, ["dipBelt", {}]], ...dip(4) },
+  { id: "assisted_triceps_dip", view: 70, props: [...dipBars, ["pad", { at: { of: "kneeL", add: [-0.1, -0.06, -0.02] }, size: [0.4, 0.05, 0.25] }]], ...dip(4) },
+  { id: "bench_dip", view: 70, props: [["bench", { at: [0, 0, -0.55], yaw: 90 }]], ...benchDip() },
+  { id: "weighted_bench_dip", view: 70, props: [["bench", { at: [0, 0, -0.55], yaw: 90 }], ["plate", { at: { of: "pelvis", add: [0, 0.1, 0.2], frame: "pelvis" }, facing: "forward" }]], ...benchDip() },
+
+  // ---- More overhead presses ----
+  { id: "overhead_press", view: 50, props: [["barbell", {}]], a: { ...stand({}), arms: atShoulders(0.27) }, b: { ...stand({}), arms: overhead(0.22) } },
+  { id: "push_press", view: 50, props: [["barbell", {}]], a: { ...stand({ knees: 0.1 }), arms: atShoulders(0.27) }, b: { ...stand({}), arms: overhead(0.22) } },
+  { id: "seated_barbell_press", view: 50, props: [...uprightBench, ["barbell", {}]], a: { ...uprightSeat, arms: atShoulders(0.27) }, b: { ...uprightSeat, arms: overhead(0.22) } },
+  { id: "smith_machine_shoulder_press", view: 40, props: [...uprightBench, ["smith", {}]], a: { ...uprightSeat, arms: atShoulders(0.27) }, b: { ...uprightSeat, arms: overhead(0.22) } },
+  { id: "dumbbell_shoulder_press", view: 40, props: [...uprightBench, ...dumbbells()], a: { ...uprightSeat, arms: atShoulders(0.32) }, b: { ...uprightSeat, arms: overhead(0.2) } },
+  { id: "standing_dumbbell_press", view: 40, props: dumbbells(), a: { ...stand({}), arms: atShoulders(0.32) }, b: { ...stand({}), arms: overhead(0.2) } },
+  {
+    id: "machine_shoulder_press", view: 40,
+    props: [["block", { at: [0, 0, 0.02], size: [0.42, BENCH, 0.4] }], ["block", { at: [0, 0.55, -0.2], size: [0.42, 0.85, 0.08] }], ["grip", { hand: "L" }], ["grip", { hand: "R" }]],
+    a: { ...seated({ feetZ: 0.45 }), arms: atShoulders(0.3) }, b: { ...seated({ feetZ: 0.45 }), arms: overhead(0.22) },
+  },
+  { id: "arnold_press", view: 40, props: [...uprightBench, ...dumbbells("neutral")], a: { ...uprightSeat, arms: { at: [0.12, 0.42, 0.2], pole: [0.3, -1, 0] } }, b: { ...uprightSeat, arms: overhead(0.2) } },
+
+  // ---- More raises ----
+  { id: "dumbbell_lateral_raise", view: 15, props: dumbbells("neutral"), ...raise(lateralA, lateralB) },
+  { id: "dumbbell_front_raise", view: 60, props: dumbbells(), ...raise(frontA, frontB) },
 ];
+
+/** On parallel bars with the arms straight (a), lowered until the elbows are bent (b). lean tips the body forward. */
+function dip(lean) {
+  const legs = { flex: -8, bend: 75, flat: false, point: 30 };
+  const arms = { to: [0.27, 1.2, 0.02], pole: [0.2, 0, -1] };
+  return {
+    a: { pelvis: { at: [0, 1.31, -0.04 - lean * 0.004], turn: [lean * 0.6, 0, 0] }, spine: [lean * 0.4, 0, 0], legs, arms },
+    b: { pelvis: { at: [0, 0.97, -0.08 - lean * 0.006], turn: [lean, 0, 0] }, spine: [lean * 0.5, 0, 0], head: [-lean * 0.4, 0, 0], legs, arms },
+  };
+}
+
+/** Hands on a bench behind, legs out in front, lowering the hips. */
+function benchDip() {
+  const legs = { to: [0.12, 0.07, 0.62], pole: [0.2, 1, 0.3] };
+  const arms = { to: [0.2, BENCH + 0.02, -0.42], pole: [0.2, 0, -1] };
+  return {
+    a: { pelvis: { at: [0, 0.6, -0.26], turn: [-4, 0, 0] }, legs, arms },
+    b: { pelvis: { at: [0, 0.3, -0.24], turn: [10, 0, 0] }, legs, arms, head: [-5, 0, 0] },
+  };
+}
+

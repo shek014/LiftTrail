@@ -5,6 +5,10 @@
 
 import * as THREE from "three";
 
+// Everything is drawn as black lines on white, like a line drawing (see ink.js). ?style=grey on the
+// page draws the older shaded grey look instead.
+export const INK = new URLSearchParams(globalThis.location?.search ?? "").get("style") !== "grey";
+
 export const COLORS = {
   skin: 0xffffff,
   shorts: 0x9c9c9c,

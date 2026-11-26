@@ -393,6 +393,14 @@ export const PROPS = {
       hinge.rotation.x = (angle * Math.PI) / 180;
       hinge.add(back);
       g.add(seatPad, hinge);
+      // Move the back leg under the middle of the tilted back rest, so it holds it up.
+      const half = (length - seat) / 2, tilt = (angle * Math.PI) / 180;
+      const under = length / 2 - seat - half * Math.cos(tilt), top = height - 0.06 + half * Math.sin(tilt);
+      g.remove(legs2);
+      const strut = box(0.08, top, 0.08, COLORS.frame, 0.01);
+      strut.position.set(0, top / 2, under);
+      foot2.position.z = under;
+      g.add(strut);
     }
     scene.add(g);
     return { update() {} };

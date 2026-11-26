@@ -9,6 +9,8 @@ Usage:
     tools/figures/render.py                 Render every exercise in exercises.js.
     tools/figures/render.py goblet_squat    Render only some.
     tools/figures/render.py --preview       Serve the live preview page without rendering anything.
+    tools/figures/render.py --style=grey    Draw the older shaded grey look instead of line drawings.
+    tools/figures/render.py --out=DIR       Save the GIFs somewhere other than the app's assets.
 
 Needs ImageMagick and any recent web browser. The figures are made from scratch for LiftTrail and
 are covered by the app's own license.
@@ -67,6 +69,9 @@ def build_gif(frames: list[Path], target: Path) -> None:
 def main() -> None:
     preview = "--preview" in sys.argv
     ids = [a for a in sys.argv[1:] if not a.startswith("--")]
+    options = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+    output = Path(options["out"]).resolve() if "out" in options else OUTPUT
+    output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="lifttrail-figures-"))
     finished = threading.Event()
     built = []
@@ -100,7 +105,7 @@ def main() -> None:
             if url.path == "/frame":
                 (folder / f"{int(query['n'][0]):03d}.png").write_bytes(body)
             elif url.path == "/done":
-                target = OUTPUT / f"{exercise}.gif"
+                target = output / f"{exercise}.gif"
                 build_gif(sorted(folder.glob("[0-9][0-9][0-9].png")), target)
                 built.append(target)
                 print(f"  {target.name}  {target.stat().st_size // 1024} KB", flush=True)
@@ -117,6 +122,8 @@ def main() -> None:
         except KeyboardInterrupt:
             return
     query = "?render" + (f"&ids={','.join(ids)}" if ids else "")
+    if "style" in options:
+        query += f"&style={urllib.parse.quote(options['style'])}"
     print(f"Open {page}{query} in a web browser to render. Waiting…", flush=True)
     try:
         finished.wait()
@@ -124,7 +131,7 @@ def main() -> None:
         pass
     server.shutdown()
     shutil.rmtree(work, ignore_errors=True)
-    print(f"Rendered {len(built)} animations into {OUTPUT}.")
+    print(f"Rendered {len(built)} animations into {output}.")
 
 
 if __name__ == "__main__":

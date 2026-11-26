@@ -72,6 +72,8 @@ const chopStance = (turn, low) => ({
   legs: { to: [0.2, 0.07, 0.02], pole: [0.4, 0, 1] },
 });
 
+const floorBack = { pelvis: { at: [0, 0.12, 0.3], turn: [-90, 0, 0] }, legs: { to: [0.16, 0.07, 0.72], pole: [0.2, 1, 0.3] }, head: [12, 0, 0] };
+
 export const CORE = [
   { id: "plank", view: 85, a: plank(), b: plank(0.025) },
   { id: "weighted_plank", view: 80, props: [["plate", { at: { of: "lumbar", add: [0, 0.12, -0.14], frame: "chest" }, facing: "forward" }]], a: plank(), b: plank(0.025) },
@@ -154,4 +156,45 @@ export const CORE = [
     a: { pelvis: { at: [0, STAND - 0.02, 0] }, legL: { to: [0.1, 0.07, 0.27], pole: [0, 0, 1] }, legR: { to: [-0.1, 0.1, -0.24], pole: [0, 0, 1], flat: false, point: 30 }, arms: { flex: -4, abduct: 10, bend: 3 } },
     b: { pelvis: { at: [0, STAND - 0.02, 0] }, legL: { to: [0.1, 0.1, -0.24], pole: [0, 0, 1], flat: false, point: 30 }, legR: { to: [-0.1, 0.07, 0.27], pole: [0, 0, 1] }, arms: { flex: 4, abduct: 10, bend: 3 } },
   },
+  // ---- Classic crunches, leg raises and side planks ----
+  { id: "crunch", view: 80, a: { ...floorBack, ...crossed }, b: { ...floorBack, spine: [38, 0, 0], head: [25, 0, 0], ...crossed } },
+  { id: "weighted_crunch", view: 80, props: [["plate", { at: "hands", facing: "forward" }]], a: { ...floorBack, ...holdingPlate }, b: { ...floorBack, spine: [38, 0, 0], head: [25, 0, 0], ...holdingPlate } },
+  {
+    id: "cable_crunch", view: 80, props: [["cable", { at: [0, 0, 0.55], height: 2.0, to: "hands", handle: "rope", tower: false }], ["post", { from: [0, 0, 0.75], to: [0, 2.1, 0.75] }], ["post", { from: [0, 2.1, 0.75], to: [0, 2.1, 0.55] }]],
+    a: { pelvis: { at: [0, 0.6, 0], turn: [15, 0, 0] }, legs: { to: [0.12, 0.08, -0.42], pole: [0.1, -0.3, 1], flat: false, point: 70 }, arms: { at: [0.08, 0.52, 0.12], pole: [1, -0.3, 0.3] } },
+    b: { pelvis: { at: [0, 0.58, 0.02], turn: [30, 0, 0] }, spine: [45, 0, 0], head: [-10, 0, 0], legs: { to: [0.12, 0.08, -0.42], pole: [0.1, -0.3, 1], flat: false, point: 70 }, arms: { at: [0.08, 0.52, 0.12], pole: [1, -0.3, 0.3] } },
+  },
+  { id: "bicycle_crunch", view: 70, elevation: 30, a: bicycle(1), b: bicycle(-1) },
+  {
+    id: "lying_leg_raise", view: 85,
+    a: { pelvis: { at: [0, 0.12, 0.3], turn: [-90, 0, 0] }, head: [8, 0, 0], legs: { flex: 8, abduct: 3, bend: 4, flat: false, point: 20 }, arms: { at: [0.24, -0.22, 0.04], pole: [1, 0, 0] } },
+    b: { pelvis: { at: [0, 0.12, 0.3], turn: [-90, 0, 0] }, head: [8, 0, 0], legs: { flex: 88, abduct: 3, bend: 4, flat: false, point: 20 }, arms: { at: [0.24, -0.22, 0.04], pole: [1, 0, 0] } },
+  },
+  { id: "side_plank", view: 10, elevation: 12, a: sidePlank(), b: sidePlank(0.035) },
 ];
+
+
+/** On the back on the floor, knees bent and feet flat. */
+function bicycle(side) {
+  const tucked = { flex: 95, abduct: 4, bend: 95, flat: false, point: 10 };
+  const out = { flex: 30, abduct: 4, bend: 5, flat: false, point: 20 };
+  return {
+    pelvis: { at: [0, 0.12, 0.3], turn: [-90, 0, 0] },
+    spine: [32, 22 * side, 0],
+    head: [15, 0, 0],
+    legL: side > 0 ? tucked : out,
+    legR: side > 0 ? out : tucked,
+    arms: { at: [0.13, 0.5, -0.04], pole: [1, 0.3, 0] },
+  };
+}
+
+/** A side plank on the right forearm, lying along x with the head toward -x and the feet on the floor. */
+function sidePlank(lift = 0) {
+  return {
+    pelvis: { at: [0, 0.27 + lift, 0], turn: [0, 0, -90] },
+    armR: { to: [-0.46, 0.05, 0.12], pole: [0, -1, 0] },
+    armL: { at: [0.2, -0.02, 0.04], pole: [1, 0, 0] },
+    legL: { to: [0.93, 0.15, 0], pole: [0, 0, 1], flat: false, point: 0 },
+    legR: { to: [0.92, 0.07, 0.07], pole: [0, 0, 1], flat: false, point: 0 },
+  };
+}

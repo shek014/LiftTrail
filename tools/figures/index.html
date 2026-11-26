@@ -23,7 +23,8 @@
 import * as THREE from "three";
 import { Figure, skeleton, blend } from "./figure.js";
 import { PROPS } from "./props.js";
-import { lights, outlineUniforms } from "./look.js";
+import { INK, lights, outlineUniforms } from "./look.js";
+import { Ink } from "./ink.js";
 import { EXERCISES } from "./exercises.js";
 
 const WIDTH = 480, HEIGHT = 400;
@@ -49,7 +50,7 @@ function stage(exercise) {
   };
 
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 30);
-  const yaw = ((exercise.view ?? 40) * Math.PI) / 180, pitch = ((exercise.elevation ?? 8) * Math.PI) / 180;
+  const yaw = ((params.has("view") ? Number(params.get("view")) : exercise.view ?? 40) * Math.PI) / 180, pitch = ((exercise.elevation ?? 8) * Math.PI) / 180;
   const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   camera.position.copy(dir).multiplyScalar(10).add(new THREE.Vector3(0, 1, 0));
   camera.lookAt(0, 1, 0);
@@ -88,8 +89,19 @@ function makeRenderer() {
   r.setPixelRatio(1);
   r.setSize(WIDTH, HEIGHT, false);
   outlineUniforms.viewport.value.set(WIDTH, HEIGHT);
-  outlineUniforms.width.value = 2.6;
+  outlineUniforms.width.value = INK ? 3.2 : 2.6;
   return r;
+}
+
+let ink;
+/** Draws one frame and returns the canvas holding it. */
+function draw(renderer, scene, camera) {
+  if (!INK) {
+    renderer.render(scene, camera);
+    return renderer.domElement;
+  }
+  ink ??= new Ink(WIDTH, HEIGHT);
+  return ink.render(renderer, scene, camera);
 }
 
 const status = document.getElementById("status");
@@ -103,8 +115,8 @@ if (rendering) {
     const name = exercise.id;
     for (let i = 0; i < STEPS; i++) {
       pose(i / (STEPS - 1));
-      renderer.render(scene, camera);
-      const png = await new Promise((done) => renderer.domElement.toBlob(done, "image/png"));
+      const picture = draw(renderer, scene, camera);
+      const png = await new Promise((done) => picture.toBlob(done, "image/png"));
       await fetch(`/frame?id=${name}&n=${i}`, { method: "POST", body: png });
     }
     await fetch(`/done?id=${name}`, { method: "POST" });
@@ -123,15 +135,16 @@ if (rendering) {
     return { ...stage(exercise), ctx: canvas.getContext("2d") };
   });
   const renderer = makeRenderer();
-  status.textContent = `${list.length} exercises. Add ?ids=a,b to show only some.`;
+  status.textContent = `${list.length} exercises. Add ?ids=a,b to show only some, &k=0.5 to hold one point of the movement, &view=0 to look from the front.`;
   const loop = (ms) => {
     let k = (ms / 2400) % 1;
     k = k < 0.5 ? k * 2 : 2 - k * 2;
     k = Math.min(1, Math.max(0, (k - 0.1) / 0.8));
+    if (params.has("k")) k = Number(params.get("k")); // Hold one point of the movement.
     for (const v of views) {
       v.pose(k);
-      renderer.render(v.scene, v.camera);
-      v.ctx.drawImage(renderer.domElement, 0, 0);
+      v.ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      v.ctx.drawImage(draw(renderer, v.scene, v.camera), 0, 0);
     }
     requestAnimationFrame(loop);
   };

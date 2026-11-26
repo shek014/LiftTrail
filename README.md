@@ -122,10 +122,7 @@ app/src/main/java/io/github/shek014/lifttrail/
     └── workout/             Workout logging, summary and calculators
 ```
 
-There are two sets of animations:
-
-- **Drawings** in `app/src/main/assets/exercise_media/`, adapted from Everkinetic's. `tools/build_exercise_gifs.py` builds them, using the list in `tools/everkinetic_gifs.tsv`.
-- **3D figures** in `app/src/main/assets/exercise_figures/`, for every exercise that doesn't have a drawing. They're made from scratch with three.js by the scripts in `tools/figures/`. Each exercise is a start pose and an end pose in `tools/figures/exercises.js` and the files in `tools/figures/groups/`. To render them, run `tools/figures/render.py` (with exercise ids to render only those) and open the page it prints in a web browser. `tools/figures/render.py --preview` shows them all moving, without saving anything.
+The exercise animations in `app/src/main/assets/exercise_figures/` are line drawings of a 3D figure, made from scratch with three.js by the scripts in `tools/figures/`. Each exercise is a start pose and an end pose in `tools/figures/exercises.js` and the files in `tools/figures/groups/`. To render them, run `tools/figures/render.py` (with exercise ids to render only those) and open the page it prints in a web browser. `tools/figures/render.py --preview` shows them all moving, without saving anything.
 
 The sounds in `app/src/main/res/raw/` are made from scratch by `tools/make_sounds.py`.
 
@@ -143,6 +140,6 @@ LiftTrail is at an early stage and its structure is still changing, so please [o
 
 LiftTrail is free software, released under the [GNU General Public License v3.0](LICENSE). You can use, study, change and share it. If you distribute a modified version, you must release its source code under the same license.
 
-The exercise drawings in `exercise_media` are licensed separately, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They're adapted from drawings by [Everkinetic](https://github.com/everkinetic/data). See the [notice](app/src/main/assets/exercise_media/NOTICE.txt) for details. The 3D figures in `exercise_figures` are part of LiftTrail and covered by its own license.
+The exercise animations are part of LiftTrail and covered by its license.
 
 The Inter typeface is licensed under the [SIL Open Font License](app/src/main/assets/licenses/inter-OFL.txt).

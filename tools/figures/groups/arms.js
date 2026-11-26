@@ -131,4 +131,84 @@ export const ARMS = [
   { id: "wrist_curl", view: 80, ...wristPose, props: [...wristPose.props, ...dumbbells()] },
   { id: "reverse_wrist_curl", view: 80, ...wristPose, props: [...wristPose.props, ...dumbbells()] },
   { id: "cable_wrist_curl", view: 80, ...wristPose, props: [...wristPose.props, lowCable("hands", "bar", [0, 0, 1.0])] },
+  // ---- Classic curls ----
+  { id: "barbell_curl", view: 40, props: [["barbell", {}]], ...curl() },
+  { id: "ez_bar_curl", view: 40, props: [["barbell", { length: 1.3, plates: 0.18 }]], ...curl() },
+  { id: "dumbbell_curl", view: 40, props: dumbbells(), ...curl() },
+  { id: "hammer_curl", view: 40, props: dumbbells("neutral"), a: { ...stand({}), arms: { flex: 3, abduct: 4, bend: 6 } }, b: { ...stand({}), arms: { flex: 8, abduct: 4, bend: 138 } } },
+  {
+    id: "cross_body_hammer_curl", view: 25, props: dumbbells("neutral"),
+    a: { ...stand({}), armL: { flex: 3, abduct: 4, bend: 6 }, armR: restR },
+    b: { ...stand({}), armL: { flex: 30, abduct: 0, across: 45, bend: 130 }, armR: restR },
+  },
+  { id: "cable_curl", view: 60, props: [lowCable()], ...curl() },
+  { id: "cable_curl_ez_bar", view: 60, props: [lowCable()], ...curl() },
+  { id: "band_curl", view: 40, props: [["band", { from: "ankleL", to: "handL" }], ["band", { from: "ankleR", to: "handR" }]], ...curl() },
+  { id: "band_hammer_curl", view: 40, props: [["band", { from: "ankleL", to: "handL" }], ["band", { from: "ankleR", to: "handR" }]], a: { ...stand({}), arms: { flex: 3, abduct: 4, bend: 6 } }, b: { ...stand({}), arms: { flex: 8, abduct: 4, bend: 138 } } },
+  { id: "incline_dumbbell_curl", view: 70, props: [["bench", { at: [0, 0, 0], angle: 50, seat: 0.4 }], ...dumbbells()], ...incline() },
+  { id: "incline_hammer_curl", view: 70, props: [["bench", { at: [0, 0, 0], angle: 50, seat: 0.4 }], ...dumbbells("neutral")], ...incline() },
+  { id: "concentration_curl", view: 30, props: [["bench", { at: [0, 0, -0.05], yaw: 90 }], ["dumbbell", { hand: "L" }]], ...concentration() },
+  { id: "cable_concentration_curl", view: 30, props: [["bench", { at: [0, 0, -0.05], yaw: 90 }], ["cable", { at: [0.25, 0, 0.6], height: 0.12, to: "handL", handle: "d", tower: false }]], ...concentration() },
+  { id: "preacher_curl", view: 70, ...preacherPose, props: [...preacherPose.props, ["barbell", { length: 1.3, plates: 0.18 }]] },
+  { id: "barbell_preacher_curl", view: 70, ...preacherPose, props: [...preacherPose.props, ["barbell", {}]] },
+  { id: "dumbbell_preacher_curl", view: 70, ...preacherPose, props: [...preacherPose.props, ...dumbbells()] },
+
+  // ---- Pushdowns and extensions ----
+  { id: "triceps_pushdown", view: 70, props: [highCable("bar")], a: { ...stand({ lean: 8 }), arms: pushdownTop }, b: { ...stand({ lean: 8 }), arms: pushdownBottom } },
+  { id: "triceps_pushdown_ez_bar", view: 70, props: [highCable("bar")], a: { ...stand({ lean: 8 }), arms: pushdownTop }, b: { ...stand({ lean: 8 }), arms: pushdownBottom } },
+  { id: "triceps_pushdown_reverse_grip", view: 70, props: [highCable("bar")], a: { ...stand({ lean: 8 }), arms: pushdownTop }, b: { ...stand({ lean: 8 }), arms: pushdownBottom } },
+  { id: "triceps_pushdown_v_bar", view: 70, props: [highCable("d")], a: { ...stand({ lean: 8 }), arms: { ...pushdownTop, at: [0.08, 0.22, 0.24] } }, b: { ...stand({ lean: 8 }), arms: { ...pushdownBottom, at: [0.1, -0.22, 0.12] } } },
+  { id: "triceps_pushdown_rope", view: 70, props: [highCable("rope")], a: { ...stand({ lean: 8 }), arms: { ...pushdownTop, at: [0.08, 0.22, 0.24] } }, b: { ...stand({ lean: 8 }), arms: { ...pushdownBottom, at: [0.22, -0.24, 0.1] } } },
+  {
+    id: "single_arm_triceps_pushdown", view: 70, props: [["cable", { at: [0.18, 0, 0.45], height: 2.1, to: "handL", handle: "d" }]],
+    a: { ...stand({ lean: 8 }), armL: pushdownTop, armR: restR }, b: { ...stand({ lean: 8 }), armL: pushdownBottom, armR: restR },
+  },
+  {
+    id: "overhead_cable_triceps_extension", view: 75, props: [["cable", { at: [0, 0, -0.75], height: 0.6, to: "hands", handle: "rope" }]],
+    a: { ...stand({ lean: 25 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: { ...overheadA, flex: 150, abduct: 4 } },
+    b: { ...stand({ lean: 25 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: { ...overheadB, flex: 145, abduct: 4 } },
+  },
+  {
+    id: "overhead_cable_triceps_extension_bar", view: 75, props: [["cable", { at: [0, 0, -0.75], height: 0.6, to: "hands", handle: "bar" }]],
+    a: { ...stand({ lean: 25 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: { ...overheadA, flex: 150, abduct: 8 } },
+    b: { ...stand({ lean: 25 }), legL: { to: [0.12, 0.07, 0.3] }, legR: { to: [-0.12, 0.07, -0.25] }, arms: { ...overheadB, flex: 145, abduct: 8 } },
+  },
+  {
+    id: "overhead_cable_triceps_extension_single_arm", view: 30, props: [["cable", { at: [0.15, 0, -0.6], height: 0.15, to: "handL", handle: "d" }]],
+    a: { ...stand({}), armL: overheadA, armR: restR }, b: { ...stand({}), armL: overheadB, armR: restR },
+  },
+  { id: "overhead_dumbbell_triceps_extension", view: 75, props: [["dumbbell", { hold: "end" }]], a: { ...stand({}), arms: { ...overheadA, abduct: 0 } }, b: { ...stand({}), arms: { ...overheadB, abduct: 0 } } },
+  { id: "single_arm_overhead_dumbbell_extension", view: 30, props: [["dumbbell", { hand: "L", grip: "neutral" }]], a: { ...stand({}), armL: overheadA, armR: restR }, b: { ...stand({}), armL: overheadB, armR: restR } },
+  {
+    id: "dumbbell_kickback", view: 85, props: [["dumbbell", { hand: "L", grip: "neutral" }]],
+    ...(() => {
+      const k = kickback();
+      const rest = { at: [-0.25, -0.15, 0.2], pole: [-0.3, 0, -1] };
+      return { a: { ...k.base, armL: k.a, armR: rest }, b: { ...k.base, armL: k.b, armR: rest } };
+    })(),
+  },
+  { id: "skull_crusher", view: 70, props: [["bench", {}], ["barbell", { length: 1.3, plates: 0.18 }]], a: { ...onBench(), arms: { ...skullA, abduct: 4 } }, b: { ...onBench(), arms: { ...skullB, abduct: 4 } } },
+  { id: "barbell_skull_crusher", view: 70, props: [["bench", {}], ["barbell", {}]], a: { ...onBench(), arms: { ...skullA, abduct: 4 } }, b: { ...onBench(), arms: { ...skullB, abduct: 4 } } },
 ];
+
+
+/** A cable from high in front, for pushdowns. */
+function highCable(handle) {
+  return ["cable", { at: [0, 0, 0.45], height: 2.1, to: "hands", handle }];
+}
+
+/** Sitting back on an incline bench with the arms hanging behind the body. */
+function incline() {
+  const base = { pelvis: { at: [0, BENCH + 0.12, 0.3], turn: [-40, 0, 0] }, legs: { to: [0.22, 0.07, 0.8], pole: [0.3, 1, 0.3] }, head: [15, 0, 0] };
+  return { a: { ...base, arms: { flex: -45, abduct: 10, bend: 6 } }, b: { ...base, arms: { flex: -35, abduct: 10, bend: 135 } } };
+}
+
+/** Sitting on a bench, leaning forward with the working elbow braced on the inside of the thigh. */
+function concentration() {
+  const base = { pelvis: { at: [0, BENCH + 0.1, 0], turn: [35, 0, 0] }, head: [-20, 0, 0], legs: { to: [0.3, 0.07, 0.45], pole: [1, 0, 0.5] } };
+  const rest = { at: [-0.18, -0.1, 0.25], pole: [-1, 0, -0.5] };
+  return {
+    a: { ...base, armL: { flex: 55, abduct: 0, across: 15, bend: 10 }, armR: rest },
+    b: { ...base, armL: { flex: 55, abduct: 0, across: 15, bend: 130 }, armR: rest },
+  };
+}

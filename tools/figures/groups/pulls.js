@@ -203,4 +203,83 @@ export const PULLS = [
   { id: "cable_shrug", view: 65, props: [lowCable(0, 0.4, "hands", "bar")], ...shrug(0.22) },
   { id: "machine_shrug", view: 30, props: [["block", { at: [0, 0, 0], size: [0.8, 0.06, 0.6], color: 0xc8c8c8 }], ["post", { from: [0.42, 0.06, 0.1], to: [0.42, 1.1, 0.1] }], ["post", { from: [-0.42, 0.06, 0.1], to: [-0.42, 1.1, 0.1] }], ["grip", { hand: "L" }], ["grip", { hand: "R" }]], ...shrug(0.26) },
   { id: "trap_bar_shrug", view: 30, props: [["trapBar", {}]], ...shrug(0.3) },
+  // ---- Pull-ups and chin-ups ----
+  { id: "pull_up", view: 30, floor: false, props: [["pullUpBar", { height: 2.25 }]], ...pullUp() },
+  { id: "wide_grip_pull_up", view: 20, floor: false, props: [["pullUpBar", { height: 2.25 }]], ...pullUp({ grip: 0.5 }) },
+  { id: "neutral_grip_pull_up", view: 40, floor: false, props: [["pullUpBar", { height: 2.25 }]], ...pullUp({ grip: 0.22, elbows: [0.4, -0.5, -1] }) },
+  { id: "weighted_pull_up", view: 30, floor: false, props: [["pullUpBar", { height: 2.25 }], ["dipBelt", {}]], ...pullUp() },
+  { id: "assisted_pull_up", view: 60, props: [["pullUpBar", { height: 2.25 }], ["pad", { at: { of: "kneeL", add: [-0.1, -0.06, -0.02] }, size: [0.4, 0.05, 0.25] }]], ...pullUp({ kneeling: true }) },
+  { id: "band_assisted_pull_up", view: 40, floor: false, props: [["pullUpBar", { height: 2.25 }], ["band", { from: [0.05, 2.25, 0], to: "kneeL" }], ["band", { from: [-0.05, 2.25, 0], to: "kneeL" }]], ...pullUp({ kneeling: true }) },
+  { id: "chin_up", view: 40, floor: false, props: [["pullUpBar", { height: 2.25 }]], ...pullUp({ grip: 0.2, elbows: [0.3, -0.5, -1] }) },
+  { id: "weighted_chin_up", view: 40, floor: false, props: [["pullUpBar", { height: 2.25 }], ["dipBelt", {}]], ...pullUp({ grip: 0.2, elbows: [0.3, -0.5, -1] }) },
+  { id: "assisted_chin_up", view: 60, props: [["pullUpBar", { height: 2.25 }], ["pad", { at: { of: "kneeL", add: [-0.1, -0.06, -0.02] }, size: [0.4, 0.05, 0.25] }]], ...pullUp({ grip: 0.2, elbows: [0.3, -0.5, -1], kneeling: true }) },
+
+  // ---- Pulldowns ----
+  { id: "lat_pulldown", view: 30, props: latMachine(), ...pulldown({ grip: 0.44 }) },
+  { id: "close_grip_lat_pulldown", view: 40, props: latMachine("d"), ...pulldown({ grip: 0.12 }) },
+  { id: "lat_pulldown_neutral_grip", view: 40, props: latMachine("d"), ...pulldown({ grip: 0.12 }) },
+  { id: "lat_pulldown_reverse_grip", view: 40, props: latMachine(), ...pulldown({ grip: 0.22 }) },
+  { id: "straight_arm_pulldown", view: 75, props: [["cable", { at: [0, 0, 1.05], height: 2.0, to: "hands", handle: "bar" }]], ...straightArm() },
+  { id: "straight_arm_pulldown_rope", view: 75, props: [["cable", { at: [0, 0, 1.05], height: 2.0, to: "hands", handle: "rope" }]], ...straightArm(0.1) },
+
+  // ---- More rows ----
+  { id: "t_bar_row", view: 70, props: [["landmine", { pivot: [0, 0.05, -1.25] }]], ...tBar },
+  { id: "machine_t_bar_row", view: 70, props: [["landmine", { pivot: [0, 0.05, -1.25] }], ["block", { at: [0, 0, 0.32], size: [0.35, 0.95, 0.12] }]], ...tBar },
+  { id: "seated_cable_row", view: 75, props: seatedRowProps("d"), ...seatedRow(0.04) },
+  { id: "seated_cable_row_wide_grip", view: 75, props: seatedRowProps("bar"), ...seatedRow(0.3) },
+  { id: "seated_cable_row_rope", view: 75, props: seatedRowProps("rope"), ...seatedRow(0.1) },
+  {
+    id: "reverse_dumbbell_fly", view: 20,
+    props: [["dumbbell", { hand: "L" }], ["dumbbell", { hand: "R" }]],
+    ...reverseFly({ base: stand({ lean: 70, knees: 0.06, width: 0.14 }), from: [0.12, 0.5, 0.42], to: [0.7, 0.84, 0.1], poleA: [1, 0, 0], poleB: [0, 1, -0.5] }),
+  },
+
+  // ---- More upright rows and shrugs ----
+  { id: "upright_row", view: 30, props: [["barbell", {}]], ...uprightRow({ width: 0.1 }) },
+  { id: "ez_bar_upright_row", view: 30, props: [["barbell", { length: 1.3, plates: 0.18 }]], ...uprightRow({ width: 0.1 }) },
+  { id: "smith_machine_upright_row", view: 30, props: [["smith", {}]], ...uprightRow({ width: 0.1 }) },
+  { id: "barbell_shrug", view: 30, props: [["barbell", {}]], ...shrug(0.24) },
+  { id: "dumbbell_shrug", view: 30, props: [["dumbbell", { hand: "L", grip: "neutral" }], ["dumbbell", { hand: "R", grip: "neutral" }]], ...shrug(0.24) },
+  { id: "smith_machine_shrug", view: 30, props: [["smith", {}]], ...shrug(0.24) },
 ];
+
+
+/**
+ * Hanging from a bar (a) and pulled up until the chin clears it (b). kneeling rests the shins on an
+ * assistance pad or a band, with the knees bent behind.
+ */
+function pullUp({ grip = 0.36, elbows = [1, -0.5, -0.2], kneeling = false } = {}) {
+  const legs = kneeling ? { flex: 0, bend: 90, flat: false, point: 30 } : { flex: 6, bend: 30, flat: false, point: 25 };
+  return {
+    a: { pelvis: { at: [0, 1.17, 0] }, legs, arms: { to: [grip, 2.25, 0], pole: [1, 0, 0] } },
+    b: { pelvis: { at: [0, 1.6, -0.02], turn: [-6, 0, 0] }, head: [-8, 0, 0], legs, arms: { to: [grip, 2.25, 0], pole: elbows } },
+  };
+}
+
+/** A seat, a high cable over it and a knee pad, as on a lat pulldown machine. */
+function latMachine(handle = "bar") {
+  return [...pulldownSeat, ["post", { from: [0, 0, -0.35], to: [0, 2.35, -0.35] }], ["post", { from: [0, 2.35, -0.35], to: [0, 2.35, 0.12] }],
+    ["cable", { at: [0, 0, 0.12], height: 2.33, to: "hands", handle, tower: false }]];
+}
+
+/** Arms kept straight, pulling from overhead in front down to the thighs. */
+function straightArm(grip = 0.2) {
+  const base = stand({ lean: 30, knees: 0.04 });
+  return {
+    a: { ...base, arms: { to: [grip, 1.55, 0.75], pole: [0, 1, 0] } },
+    b: { ...base, arms: { to: [grip, 0.82, 0.12], pole: [0, 1, 0] } },
+  };
+}
+
+/** Sitting with the feet on a footplate, rowing a low cable handle to the stomach. */
+function seatedRow(grip) {
+  const legs = { to: [0.13, 0.33, 0.72], pole: [0.3, 1, 0.3], flat: false, point: -10 };
+  return {
+    a: { pelvis: { at: [0, 0.5, 0] }, legs, arms: { to: [grip, 0.66, 0.66], pole: [1, 0, -0.3] }, spine: [22, 0, 0], head: [-10, 0, 0] },
+    b: { pelvis: { at: [0, 0.5, 0] }, legs, arms: { to: [grip + 0.12, 0.72, 0.16], pole: [0.4, 0, -1] }, spine: [-6, 0, 0] },
+  };
+}
+function seatedRowProps(handle) {
+  return [["block", { at: [0, 0, -0.05], size: [0.38, 0.4, 0.55] }], ["block", { at: [0, 0, 0.78], size: [0.45, 0.42, 0.06], color: 0x7c7c7c }],
+    ["cable", { at: [0, 0, 1.4], height: 0.66, to: "hands", handle }]];
+}

@@ -38,17 +38,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import io.github.shek014.lifttrail.data.ExerciseMedia
 import io.github.shek014.lifttrail.data.model.Exercise
 import io.github.shek014.lifttrail.data.model.LoggedSet
 import io.github.shek014.lifttrail.data.model.SetType
@@ -139,7 +133,7 @@ private fun ExerciseHeading(exercise: Exercise) {
     }
 }
 
-/** Draws the black and white GIF in the theme's ink and paper, so that it sits on the page. */
+/** Draws the black and white drawing in the theme's ink and paper, so that it sits on the page. */
 @Composable
 private fun inkOnPage(): ColorFilter {
     val ink = MaterialTheme.colorScheme.onBackground
@@ -160,31 +154,9 @@ private fun ExerciseAnimation(details: ExerciseDetails) {
             .height(280.dp)
             .padding(8.dp),
         contentScale = ContentScale.Fit,
-        colorFilter = if (ExerciseMedia.isDrawing(uri)) inkOnPage() else null,
+        colorFilter = inkOnPage(),
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
-    if (ExerciseMedia.isDrawing(uri)) AnimationCredit()
-}
-
-/** The drawings' license requires this credit wherever they're shown. */
-@Composable
-private fun AnimationCredit() {
-    val linkStyle = SpanStyle(color = MaterialTheme.colorScheme.primary)
-    Text(
-        text = buildAnnotatedString {
-            append("Animated from drawings by ")
-            withLink(LinkAnnotation.Url("https://github.com/everkinetic/data")) {
-                withStyle(linkStyle) { append("Everkinetic") }
-            }
-            append(", ")
-            withLink(LinkAnnotation.Url("https://creativecommons.org/licenses/by-sa/4.0/")) {
-                withStyle(linkStyle) { append("CC BY-SA 4.0") }
-            }
-        },
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
