@@ -42,8 +42,35 @@ jobs:
             echo "ANDROID_USER_HOME=$key_folder" >> "$GITHUB_ENV"
           fi
 
-      - name: Run tests and build debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
+      # The release key signs the builds people install for real. Without it, as in pull requests from
+      # forks, the release APK is built but left unsigned.
+      - name: Use the release signing key
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "LIFTTRAIL_KEYSTORE=$RUNNER_TEMP/release.jks"
+              echo "LIFTTRAIL_KEYSTORE_PASSWORD=$RELEASE_KEYSTORE_PASSWORD"
+              echo "LIFTTRAIL_KEY_ALIAS=$RELEASE_KEY_ALIAS"
+              echo "LIFTTRAIL_KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+          fi
+
+      # A release is tagged v followed by the version in gradle.properties, so the two must agree.
+      - name: Check the tag matches the app version
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          echo "Tag ${GITHUB_REF_NAME}, app version ${version}"
+          [ "${GITHUB_REF_NAME}" = "v${version}" ]
+
+      - name: Run tests and build the APKs
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
       - name: Check the APK uses the shared key
         if: env.ANDROID_USER_HOME != ''
@@ -57,11 +84,23 @@ jobs:
           echo "Actual   $actual"
           [ -n "$expected" ] && [ "$expected" = "$actual" ]
 
-      - name: Name the APK
-        run: mv app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/lifttrail-debug-${GITHUB_SHA::7}.apk"
+      - name: Name the APKs
+        run: |
+          version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          mv app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/lifttrail-debug-${GITHUB_SHA::7}.apk"
+          for apk in app/build/outputs/apk/release/app-release*.apk; do
+            suffix="${apk##*/app-release}"
+            mv "$apk" "app/build/outputs/apk/release/LiftTrail-${version}-${GITHUB_SHA::7}${suffix}"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
           name: lifttrail-debug-apk
           path: app/build/outputs/apk/debug/lifttrail-debug-*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lifttrail-release-apk
+          path: app/build/outputs/apk/release/LiftTrail-*.apk
           if-no-files-found: error

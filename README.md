@@ -132,6 +132,14 @@ The sounds in `app/src/main/res/raw/` are made from scratch by `tools/make_sound
 ./gradlew testDebugUnitTest
 ```
 
+## Releasing
+
+The version lives in one place: `appVersion` in `gradle.properties`, written as `1.2.3`, or `1.2.3-beta.4` for a test build. The build works out Android's version code from it, so every new version installs over the last.
+
+To release, raise `appVersion`, commit, and tag the commit `v` followed by the version, such as `v0.2.0-beta.1`. CI checks that the tag matches, runs the tests and builds the release APK, signed with the release key from the repository's secrets: `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Without those secrets, as in pull requests from forks, the release APK is built unsigned.
+
+To build a signed release on your own computer, point these environment variables at your key, then run `./gradlew assembleRelease`: `LIFTTRAIL_KEYSTORE` (the key file's path), `LIFTTRAIL_KEYSTORE_PASSWORD`, `LIFTTRAIL_KEY_ALIAS` and `LIFTTRAIL_KEY_PASSWORD`.
+
 ## Contributing
 
 LiftTrail is at an early stage and its structure is still changing, so please [open an issue](https://github.com/shek014/LiftTrail/issues) to discuss an idea before starting on a large change.
