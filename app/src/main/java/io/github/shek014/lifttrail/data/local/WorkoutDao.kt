@@ -51,6 +51,19 @@ interface WorkoutDao {
     )
     fun observeExerciseIdsFinishedSince(since: Long): Flow<List<String>>
 
+    /** For each exercise done in a finished workout: how many workouts it was in, and the latest. */
+    @Query(
+        """
+        SELECT e.exerciseId AS exerciseId, COUNT(DISTINCT w.id) AS workouts, MAX(w.finishedAt) AS lastDoneAt
+        FROM workout_exercises e
+        JOIN workouts w ON e.workoutId = w.id
+        JOIN workout_sets s ON s.workoutExerciseId = e.id
+        WHERE w.finishedAt IS NOT NULL AND s.completed = 1 AND s.setType != 'Warmup'
+        GROUP BY e.exerciseId
+        """,
+    )
+    fun observeExerciseUsage(): Flow<List<ExerciseUsageRow>>
+
     /** The exercises from finished workouts, most recently done first. */
     @Query(
         """

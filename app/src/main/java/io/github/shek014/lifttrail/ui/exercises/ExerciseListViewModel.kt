@@ -14,21 +14,28 @@ import io.github.shek014.lifttrail.LiftTrailApplication
 import io.github.shek014.lifttrail.data.ExerciseRepository
 import io.github.shek014.lifttrail.data.model.Equipment
 import io.github.shek014.lifttrail.data.model.Exercise
+import io.github.shek014.lifttrail.data.model.ExerciseUsage
 import io.github.shek014.lifttrail.data.model.Muscle
 import io.github.shek014.lifttrail.data.model.MuscleGroup
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 /** Holds the list screen's state, which survives things like rotating the phone. */
-class ExerciseListViewModel(repository: ExerciseRepository) : ViewModel() {
+class ExerciseListViewModel(
+    repository: ExerciseRepository,
+    usage: Flow<Map<String, ExerciseUsage>>,
+) : ViewModel() {
     var filter by mutableStateOf(ExerciseFilter())
         private set
 
-    /** The exercises matching [filter], or null until they've loaded. */
+    /** The exercises matching [filter], best matches first, or null until they've loaded. */
     val exercises: StateFlow<List<Exercise>?> =
-        combine(repository.selectableExercises, snapshotFlow { filter }) { all, filter -> all.filteredBy(filter) }
+        combine(repository.selectableExercises, snapshotFlow { filter }, usage) { all, filter, usage ->
+            all.filteredBy(filter, usage)
+        }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setQuery(query: String) {
@@ -63,7 +70,8 @@ class ExerciseListViewModel(repository: ExerciseRepository) : ViewModel() {
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                ExerciseListViewModel((this[APPLICATION_KEY] as LiftTrailApplication).exerciseRepository)
+                val app = this[APPLICATION_KEY] as LiftTrailApplication
+                ExerciseListViewModel(app.exerciseRepository, app.workoutRepository.exerciseUsage)
             }
         }
     }

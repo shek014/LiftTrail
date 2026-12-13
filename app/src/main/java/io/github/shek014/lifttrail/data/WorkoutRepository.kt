@@ -5,6 +5,7 @@ import io.github.shek014.lifttrail.data.local.WorkoutDao
 import io.github.shek014.lifttrail.data.local.WorkoutEntity
 import io.github.shek014.lifttrail.data.local.WorkoutWithExercises
 import io.github.shek014.lifttrail.data.model.Exercise
+import io.github.shek014.lifttrail.data.model.ExerciseUsage
 import io.github.shek014.lifttrail.data.model.LoggedSet
 import io.github.shek014.lifttrail.data.model.SetType
 import io.github.shek014.lifttrail.data.model.Workout
@@ -59,6 +60,12 @@ class WorkoutRepository(
     val recentExercises: Flow<List<Exercise>> =
         combine(dao.observeRecentExerciseIds(RecentExerciseLimit), exercisesById) { ids, exercises ->
             ids.mapNotNull { exercises[it] }.filterNot { it.isArchived }
+        }
+
+    /** How often, and how lately, each exercise has been done, for ranking search results. */
+    val exerciseUsage: Flow<Map<String, ExerciseUsage>> =
+        dao.observeExerciseUsage().map { rows ->
+            rows.associate { it.exerciseId to ExerciseUsage(it.workouts, it.lastDoneAt) }
         }
 
     fun exercisesFinishedSince(since: Long): Flow<List<Exercise>> =

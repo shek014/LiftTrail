@@ -102,3 +102,10 @@ data class LoggedSetRow(
     val durationSeconds: Int?,
     val setType: SetType,
 )
+
+/** How often an exercise has been done in finished workouts, and when it was last done. */
+data class ExerciseUsageRow(
+    val exerciseId: String,
+    val workouts: Int,
+    val lastDoneAt: Long,
+)
